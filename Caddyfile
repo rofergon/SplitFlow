@@ -1,0 +1,13 @@
+{$SHOP_HOST} {
+ reverse_proxy shop:80
+}
+{$CHECKOUT_HOST} {
+ handle_path /api/* {
+  reverse_proxy api:3401 {
+   header_up X-Real-IP {remote_host}
+  }
+ }
+ handle {
+  reverse_proxy checkout:3000
+ }
+}

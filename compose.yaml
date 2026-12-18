@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [pg:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:55439:5432"]
+  maria:
+    image: mariadb:11
+    environment:
+      MYSQL_DATABASE: demo
+      MYSQL_USER: demo
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes: [mysql:/var/lib/mysql]
+  shop:
+    image: wordpress:php8.3-apache
+    depends_on: [maria]
+    ports: ["127.0.0.1:8097:80"]
+    environment: &wp
+      WORDPRESS_DB_HOST: maria
+      WORDPRESS_DB_NAME: demo
+      WORDPRESS_DB_USER: demo
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      HMAC_KEY: ${HMAC_KEY}
+      API_URL: ${SHOP_API:-http://host.docker.internal:3401}
+      STORE_URL: ${STORE_URL:-http://localhost:8097}
+      WP_PASSWORD: ${WP_PASSWORD:?}
+    volumes: &files
+      - wp:/var/www/html
+      - ./woo:/var/www/html/wp-content/plugins/splitflow:ro
+  cli:
+    image: wordpress:cli
+    profiles: [setup]
+    user: "33:33"
+    environment: *wp
+    volumes: *files
+volumes:
+  wp:
+  mysql:
+  pg:

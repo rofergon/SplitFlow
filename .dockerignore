@@ -1,0 +1,12 @@
+.git
+.env*
+*.log
+*.pdf
+*.png
+.next
+node_modules
+contract
+*.tsbuildinfo
+woo
+recordings
+*.webm

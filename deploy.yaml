@@ -1,0 +1,36 @@
+services:
+  shop:
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:3401
+  maria:
+    restart: unless-stopped
+  api: &service
+    build: .
+    image: splitflow-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+      WEBHOOK: http://shop/?wc-api=splitflow
+    depends_on: [db]
+    command: ["npm","run","api"]
+  worker:
+    <<: *service
+    command: ["npm","run","worker"]
+  checkout:
+    image: splitflow-app
+    restart: unless-stopped
+    depends_on: [api]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80","443:443"]
+    environment:
+      CHECKOUT_HOST: ${CHECKOUT_HOST:?}
+      SHOP_HOST: ${SHOP_HOST:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+volumes:
+  tls:
