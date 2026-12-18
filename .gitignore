@@ -1,0 +1,59 @@
+# Local credentials, Stellar identities and private keys
+.env*
+!.env.example
+.stellar/
+.soroban/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Node.js, Next.js and TypeScript
+node_modules/
+.next/
+/out/
+/dist/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+
+# Rust and Soroban build output (keep Cargo.lock)
+/contract/target/
+/target/
+
+# Runtime logs, local services and database backups
+*.log
+*.pid
+/logs/
+/backups/
+/pgdata/
+/mysql-data/
+/wp-data/
+/caddy-data/
+compose.override.yaml
+compose.override.yml
+
+# Playwright, coverage and generated demo files
+/coverage/
+/playwright-report/
+/test-results/
+/playwright/.auth/
+/recordings/
+/SplitFlow-demo*.webm
+/preview.png
+/mobile.png
+/frame.png
+/report-preview.png
+/[Ss]plit[Ff]low*.zip
+
+# Keep the original Spanish brief local; publish the English proposal.
+/SplitFlow.pdf
+
+# Local tools and OS metadata
+/AGENTS.md
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
