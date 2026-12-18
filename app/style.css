@@ -1,0 +1,414 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f8f9fc;
+  color: #191930;
+  font:
+    15px "Manrope Variable",
+    sans-serif;
+  --purple: #6247ec;
+  --grey: #686a80;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #e6e7ef;
+}
+nav,
+aside,
+.brand,
+small,
+button,
+.row,
+.product,
+.total,
+.notice,
+.safe,
+footer,
+footer span,
+a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+nav,
+footer,
+main {
+  max-width: 1110px;
+  width: 90%;
+  margin: auto;
+}
+nav,
+footer,
+.product,
+.total {
+  justify-content: space-between;
+}
+nav {
+  height: 78px;
+}
+.brand {
+  font-size: 24px;
+  letter-spacing: -1.2px;
+  font-weight: 850;
+}
+.brand span,
+.icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--purple);
+  color: white;
+}
+.brand svg {
+  transform: rotate(90deg);
+}
+aside {
+  gap: 25px;
+}
+small {
+  font-weight: 700;
+  background: #edf9f4;
+  color: #197554;
+  padding: 7px 12px;
+  border-radius: 22px;
+  font-size: 12px;
+}
+i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #26b781;
+}
+button,
+a {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+  justify-content: center;
+  padding: 0;
+}
+button:hover,
+a:hover {
+  color: var(--purple);
+}
+.help {
+  font-size: 14px;
+}
+main {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 6%;
+  margin: clamp(30px, 6vh, 70px) auto 38px;
+  align-items: center;
+}
+.photo {
+  position: relative;
+  border-radius: 25px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #eeeafb, #cec9f0);
+  aspect-ratio: 1/1.02;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+}
+.photo b {
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #373251;
+}
+.product {
+  margin-top: 24px;
+}
+h2,
+h3,
+h1,
+p {
+  margin: 0;
+}
+h2 {
+  letter-spacing: -0.8px;
+  font-size: 22px;
+}
+.product strong {
+  font-size: 18px;
+}
+p {
+  font-size: 14px;
+  margin-top: 6px;
+  color: var(--grey);
+  line-height: 1.6;
+}
+article {
+  background: white;
+  padding: 32px 36px;
+  border: 1px solid #e6e7f0;
+  box-shadow: 0 8px 28px #17153108;
+  border-radius: 24px;
+}
+.over {
+  font-size: 11px;
+  letter-spacing: 1.65px;
+  color: var(--purple);
+  font-weight: 850;
+}
+h1 {
+  font-size: 30px;
+  letter-spacing: -1.25px;
+  margin: 6px 0 16px;
+  font-weight: 800;
+}
+.total {
+  color: var(--grey);
+  font-weight: 600;
+}
+.total strong {
+  font-size: 30px;
+  color: #191930;
+  letter-spacing: -1px;
+  font-weight: 800;
+}
+em {
+  font-style: normal;
+  font-size: 23px;
+  margin-right: 2px;
+}
+sub {
+  vertical-align: baseline;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--grey);
+  letter-spacing: 0;
+}
+.total sub {
+  font-size: 15px;
+}
+.divider,
+footer {
+  border-top: 1px solid #e7e7ef;
+}
+.divider {
+  margin: 19px 0;
+}
+h3 {
+  font-size: 16px;
+  letter-spacing: -0.45px;
+  font-weight: 800;
+}
+.bar {
+  display: flex;
+  gap: 4px;
+  margin: 17px 0 12px;
+}
+.bar div {
+  height: 9px;
+  border-radius: 3px;
+  background: #20b49c;
+  width: 30%;
+}
+.bar div + div {
+  width: 10%;
+  background: #ff995b;
+}
+.bar div:last-child {
+  width: 60%;
+  background: var(--purple);
+}
+.row {
+  height: 51px;
+  font-size: 14px;
+  gap: 11px;
+}
+.row strong {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 800;
+}
+.role {
+  color: var(--grey);
+  font-size: 12px;
+}
+.icon {
+  background: #e3f9f4;
+  color: #078775;
+}
+.r1 .icon {
+  background: #fff0e5;
+  color: #da681e;
+}
+.r2 .icon {
+  background: #efebff;
+  color: var(--purple);
+}
+.notice {
+  align-items: flex-start;
+  color: #504d70;
+  font-size: 13px;
+  line-height: 1.6;
+  background: #f5f4fe;
+  padding: 14px;
+  border-radius: 13px;
+  margin: 17px 0 20px;
+}
+.notice svg {
+  flex: none;
+  color: var(--purple);
+  margin-top: 2px;
+}
+.cta {
+  background: var(--purple);
+  color: white;
+  border-radius: 13px;
+  height: 55px;
+  font-size: 16px;
+  width: 100%;
+  gap: 14px;
+  box-shadow: 0 5px 12px #6247ec21;
+}
+.cta:hover {
+  background: #5037d8;
+  color: white;
+}
+.cta:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+.safe,
+.receipt,
+footer {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--grey);
+}
+.receipt,
+.safe {
+  margin: 16px auto 0;
+  justify-content: center;
+}
+.receipt {
+  color: var(--purple);
+}
+footer {
+  padding: 21px 0;
+}
+dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: #14132e66;
+  border: 0;
+  display: grid;
+  place-items: center;
+}
+dialog div {
+  background: white;
+  padding: 28px;
+  width: min(420px, 90vw);
+  border-radius: 22px;
+}
+dialog button {
+  float: right;
+}
+dialog a,
+dialog p {
+  margin-top: 18px;
+}
+dialog a {
+  justify-content: start;
+  color: var(--purple);
+}
+[role="alert"] {
+  color: #ab3442;
+  margin-bottom: 10px;
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 960px) {
+  main {
+    gap: 3%;
+  }
+  article {
+    padding: 24px;
+  }
+  .role {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  nav {
+    height: 64px;
+  }
+  aside {
+    gap: 9px;
+  }
+  .help {
+    font-size: 0;
+    gap: 0;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  main {
+    display: block;
+    max-width: 510px;
+    margin: 22px auto;
+  }
+  section {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  .photo {
+    width: 98px;
+    flex: none;
+  }
+  .photo b {
+    display: none;
+  }
+  .product {
+    margin: 0;
+    display: block;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .product p {
+    font-size: 12px;
+  }
+  .product strong {
+    display: none;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  article {
+    padding: 21px;
+  }
+  .row {
+    gap: 8px;
+  }
+  footer {
+    font-size: 11px;
+  }
+}
