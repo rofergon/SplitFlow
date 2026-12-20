@@ -14,6 +14,12 @@ import { sql, signed } from "./db";
 const cid = process.env.CONTRACT!;
 const worker = keys()[4];
 async function scan() {
+  await scanContract(cid);
+  const legacy = await sql`select distinct contract from orders
+    where contract <> ${cid} and status in ('Pending','Open','Paid')`;
+  for (const row of legacy) await scanContract(row.contract);
+}
+async function scanContract(cid: string) {
   const [row] = await sql`select * from sync_cursor where contract=${cid}`;
   const page: { cursor: string } | { startLedger: number } = row
     ? { cursor: String(row.pos) }
@@ -38,7 +44,7 @@ async function scan() {
         await q`insert into chain_events values('testnet',${hash},${event.id},${id},${kind}) on conflict do nothing`;
       if (!inserted.count) return;
       const [order] =
-        await q`update orders set status=${kind} where id=${id} returning woo`;
+        await q`update orders set status=${kind} where id=${id} and coalesce(contract,${process.env.CONTRACT!})=${cid} returning woo`;
       if (order?.woo && kind !== "Open")
         await q`insert into outbox(hash,id) values(${hash},${id}) on conflict do nothing`;
     });
@@ -47,14 +53,14 @@ async function scan() {
 }
 async function settle() {
   for (const {
-    id,
-  } of await sql`select id from orders where status='Paid' or (status in ('Pending','Open') and created<now()-interval '30 seconds') order by (status='Paid') desc,created`) {
+    id, contract,
+  } of await sql`select id,contract from orders where status='Paid' or (status in ('Pending','Open') and created<now()-interval '30 seconds') order by (status='Paid') desc,created`) {
     try {
-      const o = await read(id);
+      const o = await read(id, contract ?? cid);
       if (o.state === "Expired")
         await sql`update orders set status='Expired' where id=${id}`;
       if (o.state === "Paid" && Date.now() / 1000 >= Number(o.release))
-        console.log(id, await send(worker, [op("settle", id)]));
+        console.log(id, await send(worker, [op("settle", id, undefined, contract ?? cid)]));
     } catch (e) {
       console.error(id, String(e));
     }

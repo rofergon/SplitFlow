@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { api, random, purchase } from "./pay";
 type Order = {
+  contract?: string;
   id: string;
   status: string;
   woo: string;
@@ -92,7 +93,7 @@ export default function Page() {
           history.replaceState(null, "", "#" + target + "." + access);
           delete sessionStorage.attempt;
         }
-        await purchase(target, B);
+        await purchase(target, B, access);
         O(await api("orders/" + target, undefined, access));
       } else if (paid) {
         B("Confirming refund");
@@ -269,7 +270,7 @@ export default function Page() {
           Secured by Soroban
         </span>
         {contract && (
-          <a href={link + "contract/" + contract} target="_blank">
+          <a href={link + "contract/" + (order?.contract ?? contract)} target="_blank">
             View contract <ArrowUpRight size={16} />
           </a>
         )}

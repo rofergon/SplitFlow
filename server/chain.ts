@@ -58,16 +58,16 @@ export const keys = () => roles.map((k) => Keypair.fromSecret(process.env[k]!));
 export const address = (p: string) => new Address(p).toScVal();
 export const asset = () => new Asset("USDC", keys()[3].publicKey());
 export const total = 200000000n;
-export function op(method: string, id: string, arg?: string | number) {
+export function op(method: string, id: string, arg?: string | number, cid = process.env.CONTRACT!) {
   const args = [val(Buffer.from(id, "hex"))];
   if (method === "create_order")
     args.push(val(total, { type: "i128" }), val(BigInt(arg!), { type: "u64" }));
   if (method === "pay") args.push(address(String(arg)));
-  return new Contract(process.env.CONTRACT!).call(method, ...args);
+  return new Contract(cid).call(method, ...args);
 }
-export async function read(id: string) {
+export async function read(id: string, cid = process.env.CONTRACT!) {
   const r = await client.simulateTransaction(
-    await build(keys()[4], [op("get_order", id)]),
+    await build(keys()[4], [op("get_order", id, undefined, cid)]),
   );
   if (!rpc.Api.isSimulationSuccess(r) || !r.result)
     throw Error("Unavailable order");

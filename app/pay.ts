@@ -17,7 +17,7 @@ export async function api(path: string, data?: object, token = "") {
     );
   return r.json();
 }
-export async function purchase(id: string, progress: (s: string) => void) {
+export async function purchase(id: string, progress: (s: string) => void, token: string) {
   const S = await import("@stellar/stellar-sdk");
   const c = await api("config");
   const rpc = new S.rpc.Server("https://soroban-testnet.stellar.org");
@@ -29,7 +29,8 @@ export async function purchase(id: string, progress: (s: string) => void) {
   const pub = key.publicKey(),
     session = (sessionStorage.session ||= random());
   const asset = new S.Asset("USDC", c.issuer);
-  const contract = new S.Contract(c.contract);
+  const order = await api("orders/" + id, undefined, token);
+  const contract = new S.Contract(order.contract ?? c.contract);
   const arg = S.nativeToScVal(
     Uint8Array.from(id.match(/../g)!, (x) => parseInt(x, 16)),
   );

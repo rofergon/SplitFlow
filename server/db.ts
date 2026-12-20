@@ -11,6 +11,7 @@ export const sql = postgres({
 });
 await sql.unsafe(`
 create table if not exists orders(id text primary key,ref text unique,token text,woo text,deadline bigint,status text default 'Pending',created timestamptz default now());
+alter table orders add column if not exists contract text;
 create table if not exists allocations(id text references orders,account text,amount bigint,primary key(id,account));
 create table if not exists chain_events(network text,hash text,idx text,id text,kind text,primary key(network,hash,idx));
 create table if not exists sync_cursor(contract text primary key,pos text);

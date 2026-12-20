@@ -85,11 +85,11 @@ app.post("/orders", async (c) => {
         return c.text("Limit", 429);
       const id = rand();
       [o] =
-        await sql`insert into orders(id,ref,token,woo,deadline) values(${id},${ref},${rand()},${woo},${until()}) returning *`;
+        await sql`insert into orders(id,ref,token,woo,deadline,contract) values(${id},${ref},${rand()},${woo},${until()},${config.contract}) returning *`;
     }
     if (o.status === "Pending") {
-      const existing = await read(o.id).catch(() => null);
-      if (!existing) await send(shop, [op("create_order", o.id, +o.deadline)]);
+      const existing = await read(o.id, o.contract ?? config.contract).catch(() => null);
+      if (!existing) await send(shop, [op("create_order", o.id, +o.deadline, o.contract ?? config.contract)]);
       await sql.begin(async (q) => {
         for (const [account, amount] of [
           [config.workshop, 60000000],
@@ -128,14 +128,16 @@ app.all("/orders/:id", async (c) => {
     return c.text("Forbidden", 403);
   if (post && JSON.parse(raw).action === "refund") {
     if (o.woo && !admin) return c.text("Forbidden", 403);
-    await serial(() => send(shop, [op("refund", id)]));
+    await serial(() => send(shop, [op("refund", id, undefined, o.contract ?? config.contract)]));
   }
-  const state = await read(id);
+  const contract = o.contract ?? config.contract;
+  const state = await read(id, contract);
   const events =
     await sql`select kind,hash from chain_events where id=${id} order by idx`;
   return c.json({
     id,
     woo: o.woo,
+    contract,
     status: state.state,
     release: Number(state.release),
     events,
