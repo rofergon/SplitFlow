@@ -1,0 +1,48 @@
+name: Build and attest SplitFlow
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/contract.yml, 'contract/**']
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: contract
+    env:
+      WASM: target/wasm32v1-none/release/splitflow.wasm
+      RUSTUP_TOOLCHAIN: 1.100.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Rust and Stellar CLI
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32v1-none
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz -o cli.tar.gz
+          echo "3b63e324c205273d06bced9a629b8b797b39bd160c75badfc261cebf0fcba67b  cli.tar.gz" | sha256sum -c -
+          tar xzf cli.tar.gz
+          dirname "$(find "$RUNNER_TEMP" -type f -name stellar -print -quit)" >> "$GITHUB_PATH"
+      - name: Build and check repository metadata
+        run: |
+          stellar contract build --meta "source_repo=github:$GITHUB_REPOSITORY"
+          git diff --exit-code -- Cargo.lock
+          stellar contract info meta --wasm "$WASM" | grep -F "github:$GITHUB_REPOSITORY"
+          sha256sum "$WASM"
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: contract/${{ env.WASM }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: splitflow-contract
+          path: contract/${{ env.WASM }}
+          if-no-files-found: error
+
