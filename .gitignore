@@ -66,9 +66,10 @@ compose.override.yml
 *.ico
 *.svg
 !/app/icon.svg
-!/public/selva.svg
+!/public/horizon.svg
 
 # Packaged releases and local documents
+*.es.md
 *.zip
 *.7z
 *.tar.gz

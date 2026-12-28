@@ -12,7 +12,7 @@ if (
   ["example", "local", "test", "production", "development"].includes(name)
 ) {
   throw Error(
-    "Choose a unique store name, e.g. npm run store -- init norte pay.example.org shop.example.org 1",
+    "Choose a unique store name, e.g. npm run store -- init north pay.example.org shop.example.org 1",
   );
 }
 const file = ".env." + name;

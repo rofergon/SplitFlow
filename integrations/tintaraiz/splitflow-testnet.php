@@ -60,7 +60,7 @@ function sftr_invite() {
     setcookie('__Host-sftr', $value, ['expires'=>$expiry,'path'=>'/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
     $destination = wc_get_page_permalink('shop');
     if ($value !== '') {
-        $shirt = wc_get_product(623); // Frailejón del páramo
+        $shirt = wc_get_product(623); // Featured T-shirt for invited testers
         if ($shirt && $shirt->is_visible() && $shirt->is_purchasable() && $shirt->is_in_stock()) {
             $destination = $shirt->get_permalink();
         }

@@ -4,7 +4,7 @@ export default {
   async rewrites() {
     return [
       // Files in public take precedence over this fallback for the demo shirt.
-      { source: "/horizon.png", destination: "/selva.svg" },
+      { source: "/horizon.png", destination: "/horizon.svg" },
       {
         source: "/api/:path*",
         destination:

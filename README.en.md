@@ -2,15 +2,23 @@
 
 [Architecture and transaction examples](README.md#how-woocommerce-and-stellar-work-together)
 
-A customer pays once through WooCommerce. A Soroban smart contract holds the payment for 90 seconds so the merchant can issue a full refund. After that window, a worker calls the contract to pay the supplier, creator and store in one atomic Stellar transaction.
+A customer pays once through WooCommerce. The merchant can issue a full or partial refund while the Soroban smart contract holds the funds. The default hold lasts 90 seconds.
 
-Merchants can [configure payout rules per product](docs/SPLITFLOW-V3.md). The local installer sets up a dedicated WooCommerce store, gateway, API, worker and contract. Use fictional details and test tokens only. No existing wallet, API keys or WordPress site are required for local setup.
+The local installer sets up a dedicated WooCommerce store, gateway, API, worker and contract on Stellar Testnet. Use fictional details and test tokens only. No existing wallet, API keys or WordPress site are required for local setup.
 
 [Try WooCommerce](https://shop.splitflow.saritudev.com) · [Try standalone checkout](https://splitflow.saritudev.com/checkout) · [Install locally](#1-prepare-your-computer)
 
 Tinta Raíz is an example integration on a real storefront. A simulated 20 USDC purchase allocates 6 to the workshop, a 10% royalty (2) to the illustrator and the remaining 12 to the store. It creates no commercial order.
 
-SplitFlow v3 includes a [simulator](https://splitflow.saritudev.com/demo), configurable payout windows, proportional partial refunds, volume pricing and a [server SDK](sdk/index.ts). In WordPress, open **WooCommerce → SplitFlow → Open dashboard** for actual order data, CSV exports and scoped partner links. See the [v3 guide](docs/SPLITFLOW-V3.md) for setup and [hosted contract](OPERATIONS.md#hosted-contract) for the Testnet deployment.
+## From checkout to payout
+
+1. The [WooCommerce plugin](woo/splitflow.php) sends the order to the [SplitFlow API](server/api.ts) and opens checkout. The merchant authorizes order creation on Stellar.
+2. The [Rust contract](contract/src/lib.rs) records the payout rules. When the buyer approves the payment, the hold begins. Any refund goes back to the original payer.
+3. After the hold, the [worker](server/worker.ts) requests settlement. The contract uses the [Stellar Asset Contract](https://developers.stellar.org/docs/tokens/stellar-asset-contract) to pay all recipients in one transaction. If any transfer fails, the entire transaction rolls back.
+
+Merchants can [set payout rules for each product](docs/SPLITFLOW-V3.md#payout-rules-and-refunds) and pay up to nine providers plus the store. For example, a publisher can pay a printer a fixed amount per book and an author a percentage of each sale.
+
+SplitFlow v3 supports volume pricing, configurable payout windows and a [server SDK](sdk/index.ts). Once the app is running, try the [local simulator](http://localhost:3000/demo) or visit [WooCommerce → SplitFlow](http://localhost:8097/wp-admin/admin.php?page=splitflow) and select **Open dashboard** to review sales, export a CSV or invite partners to view their payouts. The [hosted demo](https://splitflow.saritudev.com/demo) may run a [different contract version](OPERATIONS.md#hosted-contract).
 
 ## 1. Prepare your computer
 
@@ -79,7 +87,7 @@ For the hosted demo, skip local setup. Use Chrome and the invitation supplied by
 
 1. Install [Varial Wallet (formerly Freighter)](https://chromewebstore.google.com/detail/varial-wallet/bcacfldlkkdogcmkkibnjlakofdplcbk). Select your account name, then ⚙️ → **Network** → **Current Network** → **Test Net**. [Stellar setup guide](https://developers.stellar.org/docs/build/guides/freighter/connect-testnet).
 2. If you see **Activate your wallet**, check the account and network. Use **Fund with Friendbot** for a new Testnet account. If it already has test XLM, reopen the extension. The dollar display does not show your test XLM balance.
-3. Open the invitation in the same browser. On **Frailejón del páramo**, select a size and color, add the shirt to your cart and proceed to checkout. No login or billing details are needed.
+3. Open the invitation in the same browser. On the featured T-shirt page, choose a size and color, add the shirt to your cart and proceed to checkout. No login or billing details are needed.
 4. Click **Test with my wallet · Testnet**, then **Sign 20.00 test USDC in wallet**. Connect your Testnet account. If prompted, approve the trustline to receive the demo asset. SplitFlow requests 100 test USDC when setting up the account. There is no need to add the token manually. Review and sign the separate 20 USDC payment.
 5. Open the receipt. You can request a full refund for 90 seconds. After that window the worker triggers settlement of 6 USDC to the workshop, 2 to the illustrator and 12 to the merchant.
 
