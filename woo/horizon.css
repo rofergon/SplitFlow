@@ -1,0 +1,38 @@
+body.horizon{margin:0;background:#fcfaf4;color:#143e34;font:16px/1.5 Arial,sans-serif}
+.horizon *{box-sizing:border-box}
+.horizon a{color:inherit;text-decoration:none}
+.horizon .banner{text-align:center;background:#143e34;color:white;font-size:13px;padding:9px 4px}
+.horizon :is(header,main,.woocommerce-message,.woocommerce-error){width:min(90%,1180px);margin:auto}
+.horizon header,.bag,.brand,.spec,.horizon .buy{display:flex;align-items:center;gap:10px}
+.horizon header{justify-content:space-between;padding:22px 0;border-bottom:1px solid #d5dacf}
+.horizon .brand{font:bold 34px Georgia,serif;letter-spacing:-1.6px}
+.brand span{color:#e96c36;font:38px/1 Arial}
+.bag{font-weight:bold;font-size:15px}
+.horizon main{display:grid;grid-template-columns:53% 1fr;gap:7%;align-items:center;padding:clamp(26px,4vw,60px) 0}
+.horizon figure{position:relative;margin:0;background:radial-gradient(ellipse at 40% 30%,#f8e7ce,#e9c69f);border-radius:18px;overflow:hidden;aspect-ratio:1}
+.horizon figure img{width:100%;height:100%;object-fit:contain;transform:translateY(-4%) scale(.97)}
+.horizon figcaption,.edition{font:bold 12px/1.4 Arial;letter-spacing:2px;text-transform:uppercase}
+.horizon figcaption{position:absolute;bottom:5%;left:5%;font-size:10px}
+.edition{color:#a4441e}
+.horizon h1{font:normal clamp(44px,4.8vw,72px)/1.05 Georgia,serif;letter-spacing:-.055em;color:inherit;margin:15px 0}
+.amount{font-size:23px;font-weight:bold}
+.horizon p{color:#485e53;line-height:1.6;max-width:42ch;margin:20px 0}
+.spec{padding:18px 0;border-top:1px solid #d5dacf;font-weight:bold;font-size:15px}
+.spec i{width:22px;height:22px;border-radius:50%;background:#f4e9cf;box-shadow:0 0 0 2px white,0 0 0 3px #64786c;margin:3px}
+.spec span{margin-left:auto}
+.horizon .buy{width:100%;border:0;border-radius:10px;justify-content:space-between;background:#143e34;color:white;padding:16px 24px;cursor:pointer;font:bold 18px Arial}
+.horizon .buy span{font:26px/1 Arial}
+.horizon .buy:hover{background:#23604f}
+.horizon small{display:block;text-align:center;margin:14px 0 24px;font-size:13px}
+.horizon details{border-block:1px solid #d5dacf;padding:16px 0;font-size:15px}
+.horizon summary{cursor:pointer;font-weight:bold}
+@media(max-width:800px){
+.horizon main{display:block;max-width:530px;padding:20px 0}
+.horizon figure{margin-bottom:24px;aspect-ratio:1.22}
+.horizon header{padding:14px 0}
+.horizon .brand{font-size:27px}
+.horizon .banner{font-size:11px}
+.horizon h1{margin:8px 0;font-size:42px}
+.horizon p{margin:12px 0}
+.amount{font-size:20px}
+}

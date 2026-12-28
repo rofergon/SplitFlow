@@ -1,4 +1,4 @@
-import { send, op, read, keys, until, sleep, asset, client } from "./chain";
+import { activeContract, send, op, read, keys, until, sleep, asset, client } from "./chain";
 import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 const [shop, artist, work, issuer, worker, buyer] = keys();
@@ -17,7 +17,7 @@ async function balances() {
   );
 }
 const before = await balances();
-console.log({ contract: process.env.CONTRACT, before });
+console.log({ contract: activeContract, before });
 for (const action of ["refund", "settle"]) {
   const id = randomBytes(16).toString("hex");
   console.log({ id, action });

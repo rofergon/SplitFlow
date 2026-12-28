@@ -1,0 +1,27 @@
+name: Check SplitFlow
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: find woo integrations -name '*.php' -exec php -l {} \; | tee php.log && ! grep -q 'Errors parsing' php.log
+      - name: Check UI with Chrome
+        run: |
+          npm start -- --hostname 127.0.0.1 &
+          curl --retry-connrefused --retry 10 --retry-delay 1 -fs http://127.0.0.1:3000/ > /dev/null
+          npm run test:ui
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path contract/Cargo.toml --locked --lib

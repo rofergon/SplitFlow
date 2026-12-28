@@ -1,67 +1,76 @@
-# SplitFlow · Tinta Raíz
+# SplitFlow
 
-A buyer pays 20 test USDC on Stellar Testnet. The contract holds the payment for 90 seconds. The merchant can issue a full refund to the original payer during this window. Once it closes, anyone can trigger a single atomic transaction that pays 6 USDC to the workshop, 2 to the illustrator and 12 to the merchant.
+**Accept one payment in WooCommerce and pay your suppliers on Stellar.**
 
-The demo uses the USDC asset code with a [custom test issuer](https://stellar.expert/explorer/testnet/account/GDV647WWKNEKMUGTELBEPHF7FMFCLBZAHUFDTXXKR2R3R2QTGOYAFWWC). These tokens have no monetary value and are independent of Circle. Use fictional details and dedicated Testnet accounts.
+A store sells a shirt for 20 USDC. The printer charges 6 USDC per shirt and the illustrator earns a 10% royalty. The store needs to pay both partners while keeping enough funds available for a full refund. SplitFlow records those terms at checkout, gives the store time to refund the buyer, then pays everyone in one Stellar transaction.
 
-[Read the technical proposal](SplitFlow-EN.pdf)
+[**Try WooCommerce**](https://shop.splitflow.saritudev.com) · [**Try a refund**](https://splitflow.saritudev.com/checkout) · [View the payout](https://stellar.expert/explorer/testnet/tx/33518128f5d63d265bbbb8a966a42b88575fc498ff96618b319ee65dea9b8c20)
 
-## Judge walkthrough
+After the 90-second refund window, the contract pays 6 test USDC to the printer, 2 to the illustrator and 12 to the store.
 
-1. Open [checkout](http://localhost:3000) and select **Pay 20 USDC**. Your browser creates a temporary account for this tab. The first purchase establishes a trustline and funds the account with 100 test USDC.
-2. Select **Request a refund** before the countdown ends. Open the receipt and inspect the transaction. Events can take a few seconds to appear.
-3. Select **New order**, pay again and wait 90 seconds plus ledger confirmation. The worker continues even if you close the tab. Keep your private URL to access the receipt for one hour.
-4. To test the integration, open [WooCommerce](http://localhost:8097), add the Horizon T-shirt to the cart and select SplitFlow at classic checkout. The store records the payment after confirming the event. For these orders, issue refunds through WooCommerce admin using the local username `demo` and the `WP_PASSWORD` value in `.env`.
+## Explore v3 on Stellar Testnet
 
-### Testnet evidence
+Use the [simulator](https://splitflow.saritudev.com/demo) to change the price, quantity, discount and commission. Open **WooCommerce → SplitFlow** to review net sales, export a CSV and issue partner links. Direct visits to [the dashboard](https://splitflow.saritudev.com/dashboard) or [partner portal](https://splitflow.saritudev.com/partners) show sample data until authenticated.
 
-[Soroban contract](https://stellar.expert/explorer/testnet/contract/CB2TKFVRVVMDXFO2Z4OUIBKFLEPCMEHAYGTNFXDNFHBUROCZTXUIFMDB) · [Deployment](https://stellar.expert/explorer/testnet/tx/91b670f1e225bbf2de99eaf68b940c3115870e9d0652d3a272af34017d14eb86)
+With v3, a 5 USDC refund on the example sale reduces the payout from 20 to 15. The workshop gets 4.50, the illustrator gets 1.50 and the store gets 9. See the [Testnet payment](https://stellar.expert/explorer/testnet/tx/cff7cd00428173d1d2b47d6c1fdee5ddf62006c9f5a386487b6dd63f0b79ca10), [partial refund](https://stellar.expert/explorer/testnet/tx/6b3190795c44cfebf078b4cd34fc3ecbd0db4535ec9bb49dda72b4335ae15ac3) and [settlement](https://stellar.expert/explorer/testnet/tx/95f3c9051f7158c761494b67abf663f4d20e95df8d1758b57d2dbec5e20fd973).
 
-| Order | Payment | Outcome | Balances for buyer, workshop, illustrator and merchant |
-|---|---|---|---|
-| ffc00713c19f8426a1f9b0537be39ba7 | [20](https://stellar.expert/explorer/testnet/tx/33ec5b119f9603d02d83a5db5fe0dfa472066529ae83bb18603ac6c589e26f23) | [Refund](https://stellar.expert/explorer/testnet/tx/9dc29a8c49947a133db8f97bb769fceefcf4fe6521ef173fd4a2e75277e690eb) | 1000 / 0 / 0 / 0, unchanged |
-| 5affbf0daf12e9d22f82831defd72f90 | [20](https://stellar.expert/explorer/testnet/tx/cb008cd9bd09c700e7b210e9d48315984684167bf7c9c942c58ac68df7ec0ac5) | [Payout](https://stellar.expert/explorer/testnet/tx/e55dd4d43a7d8c7252523d81e2f39e41d1f7741af53c98ad5b25dfa662f09536) | 980 / 6 / 2 / 12 |
-| WooCommerce 13 | [20](https://stellar.expert/explorer/testnet/tx/4a762fd0266151cec65073834135d16f3942d6694f3d907b2955df326e3738f8) | [Worker](https://stellar.expert/explorer/testnet/tx/ab9344f9959234ee7fe82aa50339ad0abd46f662107dc0a3a83af4395cd77589) | Duplicate notification handled, replayed signature rejected |
+[Live documentation](https://splitflow.saritudev.com/docs) · [v3 setup and operations](docs/SPLITFLOW-V3.md) · [Node.js SDK](sdk/index.ts) · [Local integration tests](OPERATIONS.md#testing-and-reconciliation)
 
-These balances exclude XLM fees. Testnet may reset.
+## Try both outcomes
 
-## Local setup
+Use fictional details on **Stellar Testnet**. A temporary account lets you try the demo without a wallet extension. The demo issues its own test tokens. They have no monetary value.
 
-Use Node 24, Rust with rustup, Docker Compose and a connection to Testnet. In PowerShell, use npm.cmd if local policy blocks npm.ps1. Start with a fresh clone and let setup create .env.
+| Try | What to do | What to look for |
+| --- | --- | --- |
+| [Pay the suppliers](https://shop.splitflow.saritudev.com) | Add the Horizon T-shirt to the cart, check out with SplitFlow and pay 20 test USDC. Wait 90 seconds plus ledger confirmation. | The receipt shows a single settlement with three transfers. The worker runs even if you close the tab. |
+| [Refund the buyer](https://splitflow.saritudev.com/checkout) | Pay in the standalone checkout and select **Request a refund** before the countdown ends. | The original payer gets all 20 back. The contract blocks any later payout for that order. |
+
+WooCommerce test order **16** corresponds to SplitFlow **#29B93CD8**. Follow [order creation](https://stellar.expert/explorer/testnet/tx/546de91065bd229c3cbc788205838a7f0332e7407d488c1e3234468b2b6211cb), [payment](https://stellar.expert/explorer/testnet/tx/b0343c566094452a96cbaca6a9f01211da16a51270b12b52c37acb772985598d) and [settlement](https://stellar.expert/explorer/testnet/tx/33518128f5d63d265bbbb8a966a42b88575fc498ff96618b319ee65dea9b8c20) in Stellar Expert. Ledger 6375133 records credits of 6, 2 and 12 test USDC.
+
+## Why use a smart contract?
+
+A store can calculate commissions in a spreadsheet. The harder part is making sure a fully refunded sale never pays a supplier, or that a failed transfer never leaves one partner paid and another waiting.
+
+[SplitFlow’s Rust contract](contract/src/lib.rs) runs on [Soroban](https://developers.stellar.org/docs/build/smart-contracts/overview). It stores the payout rules with each order and calls the [Stellar Asset Contract](https://developers.stellar.org/docs/tokens/stellar-asset-contract) to transfer tokens. The store controls whether to refund during the window. The caller who triggers settlement cannot choose new recipients or change their shares.
+
+| Contract call | Who authorizes it | What changes |
+| --- | --- | --- |
+| `create_timed` or `create_split` | Store | Records the total and each share. The default hold is 90 seconds. |
+| `pay` | Buyer | Locks the funds and starts the selected window using ledger time. |
+| `refund_to` | Store, during the hold | Returns the difference up to the requested cumulative refund. The remaining shares are proportional. |
+| `delivered` | Store, on delivery orders | Shortens the hold to the earlier of its deadline and 90 seconds from confirmation. |
+| `refund` | Store | Returns the full remaining balance during the hold, or after a delay of 24 hours past release if still unsettled. |
+| `settle` | Anyone, from the deadline onward | Executes all payouts atomically. If one fails, the order stays paid and the entire settlement can be retried. |
+
+## How WooCommerce and Stellar work together
+
+The [WooCommerce gateway](woo/splitflow.php) links each store order to a SplitFlow ID through the [API](server/api.ts). The [checkout](app/pay.ts) checks the order on Stellar before the buyer signs. The [worker](server/worker.ts) confirms payment to WooCommerce and calls `settle` when the funds are eligible. The store can issue a [full or partial refund from WooCommerce](OPERATIONS.md#try-woocommerce) during the hold.
+
+### Field example · Tinta Raíz
+
+The [Tinta Raíz integration](integrations/tintaraiz/splitflow-testnet.php) adds a Testnet payment option to an existing storefront. Invited testers can use Varial on a real product page without creating a commercial order or shipment. The public WooCommerce sandbox above creates test orders so anyone can try the gateway.
+
+[Invited tester guide](README.en.md#try-tinta-raíz-with-varial)
+
+## Configure a product
+
+In WordPress, open **Products → Edit product → SplitFlow · Product payouts**. Enable payouts and add each provider’s public Stellar address. Choose a fixed amount per unit or a percentage of the line total. The remainder goes to the store. SplitFlow combines amounts for shared wallets across the cart and stores the final amounts on Stellar when the order opens.
+
+[Configuration guide](docs/SPLITFLOW-V3.md) · [Public deployment](OPERATIONS.md#hosted-contract)
+
+The dedicated USD sandbox changes billing fields and currency labels. Use the separate Tinta Raíz plugin on the commercial storefront for invited simulations only. This project is for Testnet and has not been audited for real funds.
+
+## Run locally
+
+Install Git, Node.js 24, Rust stable and Docker with Compose v2. Start Docker and keep an internet connection for Stellar Testnet.
 
 ```sh
+git clone https://github.com/rofergon/SplitFlow.git
+cd SplitFlow
 npm ci
-rustup target add wasm32v1-none
-cargo build --manifest-path contract/Cargo.toml --target wasm32v1-none --release --locked
-npm run setup
-docker compose up -d db shop
-docker compose run --rm cli sh wp-content/plugins/splitflow/install.sh
+npm run local
 ```
 
-Wait for MariaDB and WordPress to start before running the last command. Setup uses Friendbot and creates local test keys, recipient accounts, the asset and the contract. Keep .env private. If you already have a deployment, preserve .env and the volumes. On Docker Desktop the plugin reaches the host at host.docker.internal. Run each command below in its own terminal.
+When Next.js reports **Ready**, open the [local store](http://localhost:8097) or [checkout](http://localhost:3000/checkout). Run `npm run test:woo` in a second terminal to check the payment and WooCommerce notification flow.
 
-```sh
-npm run api
-npm run worker
-npm run dev
-```
-
-## Testing and reconciliation
-
-- `npm test` transfers test funds and compares balances. Run it without concurrent purchases. It checks duplicate payments, premature payouts and repeated attempts to close an order.
-- `node server/demo.mjs` records both outcomes in Chrome. It requires Chrome and Playwright’s ffmpeg component.
-- `docker compose run --rm cli php -d memory_limit=512M /usr/local/bin/wp eval-file wp-content/plugins/splitflow/test.php` creates an order and repeats registration. Then `npx tsx server/woo-test.ts` pays the most recent open WooCommerce order and tests the webhook. Use this only in the isolated test store.
-- `npx tsx server/audit.ts` compares contract funds with known on-chain orders and lists pending notifications. Run it while payments are idle for a consistent reading. Reconcile any surplus manually.
-- `npx tsc --noEmit` and `npm run build` check TypeScript and build Next.js.
-
-## Operations
-
-Checkout verifies the rules through RPC and signs locally. Orders expire after 30 minutes if unpaid. The URL fragment contains a temporary token that the browser sends as a Bearer token. WooCommerce signs the timestamp, nonce and body using HMAC. The Hono API on port 3401 serializes merchant operations. Run one instance of each process. The worker writes events and notifications in one PostgreSQL transaction, resumes from its cursor and retries deliveries. The orders table mirrors chain state. The contract controls amounts and destinations.
-
-On a fresh VPS, generate the keys and contract as above. Set CHECKOUT_HOST and SHOP_HOST to two domains pointing to the server. Set ORIGIN and STORE_URL to their corresponding HTTPS URLs without trailing slashes. Run `docker compose -f compose.yaml -f deploy.yaml up -d --build`, then run the WooCommerce installer with both Compose files. Caddy exposes ports 80 and 443. Back up the pg, mysql and wp volumes and .env. Public VPS deployment still needs validation.
-
-## Limitations
-
-The demo supports one virtual product, one store and full refunds. WooCommerce uses a nominal price of 20 without currency conversion. The private direct checkout link allows refunds only to the original payer. Closing the tab discards the temporary key. The contract extends storage TTL on writes. Remaining tests cover restoration, history recovery beyond RPC retention, alerts, concurrent load and the exact expiry boundary. A revoked trustline can block all three payouts. This prototype has not been audited for real funds.
-
-The project code uses the ISC license.
+[English setup](README.en.md) · [Tests and reconciliation](OPERATIONS.md#testing-and-reconciliation) · [Deployment](OPERATIONS.md#operations) · [Limitations](OPERATIONS.md#limitations) · [Technical proposal](SplitFlow-EN.pdf) · [ISC license](LICENSE)

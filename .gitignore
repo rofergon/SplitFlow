@@ -19,6 +19,7 @@ next-env.d.ts
 
 # Rust and Soroban build output (keep Cargo.lock)
 /contract/target/
+/contract/test_snapshots/
 /target/
 
 # Runtime logs, local services and database backups
@@ -33,21 +34,46 @@ next-env.d.ts
 compose.override.yaml
 compose.override.yml
 
-# Playwright, coverage and generated demo files
+# Playwright and coverage
 /coverage/
 /playwright-report/
 /test-results/
 /playwright/.auth/
-/recordings/
-/SplitFlow-demo*.webm
-/preview.png
-/mobile.png
-/frame.png
-/report-preview.png
-/[Ss]plit[Ff]low*.zip
 
-# Keep the original Spanish brief local; publish the English proposal.
-/SplitFlow.pdf
+# Local recordings, artwork and presentation drafts
+/recordings/
+/video/
+/INFORME-VIDEO-SPLITFLOW.md
+/DoraHacks-preview.html
+/docs/DoraHacks-Details.md
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.m4v
+*.srt
+*.vtt
+*.wav
+*.mp3
+*.m4a
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.avif
+*.ico
+*.svg
+!/app/icon.svg
+!/public/selva.svg
+
+# Packaged releases and local documents
+*.zip
+*.7z
+*.tar.gz
+*.pdf
+!/SplitFlow-EN.pdf
 
 # Local tools and OS metadata
 /AGENTS.md

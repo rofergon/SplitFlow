@@ -1,5 +1,13 @@
 <?php
 defined('WP_CLI') || exit;
+if (!class_exists('WC_SplitFlow') || !isset(WC()->payment_gateways()->payment_gateways()['splitflow'])) {
+    WP_CLI::error('SplitFlow is not registered. Check that WooCommerce and SplitFlow are active.');
+}
+// Older demo stores already have the product. Preserve their pages and settings.
+if (wc_get_product_id_by_sku('SF-01')) {
+    WP_CLI::success('SplitFlow demo already installed.');
+    return;
+}
 update_option('woocommerce_coming_soon','no');
 update_option('woocommerce_currency','USD');
 update_option('woocommerce_enable_guest_checkout','yes');
@@ -19,4 +27,4 @@ $p->set_description('Natural cotton · Size M · Demo purchase only. Nothing wil
 $p->save();
 update_option('show_on_front','page');
 update_option('page_on_front',wc_get_page_id('shop'));
-echo home_url('/?add-to-cart='.$p->get_id());
+WP_CLI::success('SplitFlow demo installed at '.home_url('/'));

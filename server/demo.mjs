@@ -7,7 +7,8 @@ const page = await browser.newPage({
   recordVideo: { dir: "recordings", size },
 });
 try {
-  await page.goto("http://localhost:3000");
+  await page.goto("http://localhost:3000/checkout");
+  await page.getByRole("button", { name: "Try the demo" }).click();
   const wait = async (text) => {
     await page
       .getByText(text, { exact: true })

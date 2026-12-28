@@ -5,27 +5,32 @@ services:
       API_URL: http://api:3401
   maria:
     restart: unless-stopped
+  cli:
+    environment:
+      API_URL: http://api:3401
   api: &service
     build: .
-    image: splitflow-app
+    image: ${COMPOSE_PROJECT_NAME:-splitflow}-app
     restart: unless-stopped
-    env_file: .env
+    env_file: ${SPLITFLOW_ENV:-.env}
     environment:
       DB_HOST: db
       WEBHOOK: http://shop/?wc-api=splitflow
-    depends_on: [db]
+    depends_on:
+      db:
+        condition: service_healthy
     command: ["npm","run","api"]
   worker:
     <<: *service
     command: ["npm","run","worker"]
   checkout:
-    image: splitflow-app
+    image: ${COMPOSE_PROJECT_NAME:-splitflow}-app
     restart: unless-stopped
     depends_on: [api]
   caddy:
     image: caddy:2
     restart: unless-stopped
-    ports: ["80:80","443:443"]
+    ports: ["${HTTP_BIND_PORT:-80}:80","${HTTPS_BIND_PORT:-443}:443"]
     environment:
       CHECKOUT_HOST: ${CHECKOUT_HOST:?}
       SHOP_HOST: ${SHOP_HOST:?}

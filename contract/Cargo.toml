@@ -12,3 +12,6 @@ overflow-checks=true
 panic="abort"
 strip="symbols"
 lto=true
+
+[dev-dependencies]
+soroban-sdk = { version = "23.5", features = ["testutils"] }

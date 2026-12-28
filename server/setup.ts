@@ -2,27 +2,39 @@ import { roles, keys, asset, send, client, address, net, sleep } from "./chain";
 import { Keypair, Operation as O, Address } from "@stellar/stellar-sdk";
 import fs from "node:fs";
 import { randomBytes } from "node:crypto";
-if (!fs.existsSync(".env")) {
+const envFile = process.env.DOTENV_CONFIG_PATH || ".env";
+if (
+  !/^\.env(?:\.[a-z][a-z0-9-]{0,31})?$/.test(envFile) ||
+  envFile === ".env.example"
+)
+  throw Error("Invalid store environment file");
+if (!fs.existsSync(envFile)) {
   const secret = () => randomBytes(32).toString("hex");
   fs.writeFileSync(
-    ".env",
-    roles.map((k) => k + "=" + Keypair.random().secret()).join("\n") +
-      "\nHMAC_KEY=" +
-      secret() +
-      "\nPOSTGRES_PASSWORD=" +
-      secret() +
-      "\nMYSQL_PASSWORD=" +
-      secret() +
-      "\n",
+    envFile,
+    [
+      ...roles.map((k) => k + "=" + Keypair.random().secret()),
+      "HMAC_KEY=" + secret(),
+      "SIMULATION_KEY=" + secret(),
+      "POSTGRES_PASSWORD=" + secret(),
+      "MYSQL_PASSWORD=" + secret(),
+      "WP_PASSWORD=" + secret(),
+      "WEBHOOK=http://127.0.0.1:8097/?wc-api=splitflow",
+      "STORE_URL=http://localhost:8097",
+      "ORIGIN=http://localhost:3000",
+      "",
+    ].join("\n"),
+    { mode: 0o600, flag: "wx" },
   );
-  fs.appendFileSync(
-    ".env",
-    "WP_PASSWORD=" +
-      secret() +
-      "\nWEBHOOK=http://127.0.0.1:8097/?wc-api=splitflow\nSTORE_URL=http://localhost:8097\n",
-  );
-  process.loadEnvFile();
+  process.loadEnvFile(envFile);
 }
+const missing = roles.filter((role) => !process.env[role]);
+if (missing.length)
+  throw Error(
+    "Missing .env keys: " +
+      missing.join(", ") +
+      ". Restore your .env or move an unused template aside and retry.",
+  );
 const [shop, artist, work, issuer, worker, buyer] = keys();
 const pub = shop.publicKey();
 async function exists(p: string) {
@@ -62,9 +74,12 @@ if (!process.env.SAC) {
   console.log(
     await send(shop, [O.createStellarAssetContract({ asset: asset() })]),
   );
-  fs.appendFileSync(".env", "SAC=" + asset().contractId(net) + "\n");
+  fs.appendFileSync(envFile, "SAC=" + asset().contractId(net) + "\n");
 }
-if (!process.env.CONTRACT) {
+if (
+  !process.env.TIMED_CONTRACT &&
+  (!process.env.SPLIT_CONTRACT || process.argv.includes("--timed"))
+) {
   const wasm = fs.readFileSync(
     "contract/target/wasm32v1-none/release/splitflow.wasm",
   );
@@ -75,14 +90,13 @@ if (!process.env.CONTRACT) {
     O.createCustomContract({
       address: new Address(pub),
       wasmHash,
-      constructorArgs: [
-        pub,
-        artist.publicKey(),
-        work.publicKey(),
-        asset().contractId(net),
-      ].map(address),
+      constructorArgs: [pub, asset().contractId(net)].map(address),
     }),
   ]);
   console.log(r);
-  fs.appendFileSync(".env", "CONTRACT=" + r.result + "\n");
+  const env = fs.readFileSync(envFile, "utf8");
+  const line = "TIMED_CONTRACT=" + r.result;
+  if (/^TIMED_CONTRACT=[ \t]*\r?$/m.test(env))
+    fs.writeFileSync(envFile, env.replace(/^TIMED_CONTRACT=[ \t]*\r?$/m, line));
+  else fs.appendFileSync(envFile, "\n" + line + "\n");
 }

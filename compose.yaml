@@ -5,25 +5,43 @@ services:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
     volumes: [pg:/var/lib/postgresql/data]
-    ports: ["127.0.0.1:55439:5432"]
+    ports: ["127.0.0.1:${PG_BIND_PORT:-55439}:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
   maria:
     image: mariadb:11
     environment:
       MYSQL_DATABASE: demo
       MYSQL_USER: demo
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
     volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
   shop:
     image: wordpress:php8.3-apache
-    depends_on: [maria]
-    ports: ["127.0.0.1:8097:80"]
+    depends_on:
+      maria:
+        condition: service_healthy
+    extra_hosts: &host ["host.docker.internal:host-gateway"]
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(is_file('wp-config.php') && @fsockopen('127.0.0.1', 80) ? 0 : 1);"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    ports: ["127.0.0.1:${WP_BIND_PORT:-8097}:80"]
     environment: &wp
       WORDPRESS_DB_HOST: maria
       WORDPRESS_DB_NAME: demo
       WORDPRESS_DB_USER: demo
       WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
-      HMAC_KEY: ${HMAC_KEY}
+      HMAC_KEY: ${HMAC_KEY:?}
       API_URL: ${SHOP_API:-http://host.docker.internal:3401}
       STORE_URL: ${STORE_URL:-http://localhost:8097}
       WP_PASSWORD: ${WP_PASSWORD:?}
@@ -34,7 +52,10 @@ services:
     image: wordpress:cli
     profiles: [setup]
     user: "33:33"
-    environment: *wp
+    extra_hosts: *host
+    environment:
+      <<: *wp
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
     volumes: *files
 volumes:
   wp:

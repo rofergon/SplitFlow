@@ -1,8 +1,9 @@
 import "@fontsource-variable/manrope";
-import "./style.css";
+import "./site.css";
 export const metadata = {
-  title: "SplitFlow · Tinta Raíz",
-  description: "Split payments on Stellar Testnet",
+  title: "SplitFlow · WooCommerce × Stellar",
+  description:
+    "Split each WooCommerce payment between your store and your partners on Stellar Testnet.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

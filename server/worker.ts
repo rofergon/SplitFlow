@@ -1,4 +1,5 @@
 import {
+  activeContract,
   client,
   read,
   keys,
@@ -11,13 +12,18 @@ import {
 } from "./chain";
 import { scValToNative as decode } from "@stellar/stellar-sdk";
 import { sql, signed } from "./db";
-const cid = process.env.CONTRACT!;
+import { retrySeconds } from "./schedule";
+const cid = activeContract;
 const worker = keys()[4];
 async function scan() {
-  await scanContract(cid);
-  const legacy = await sql`select distinct contract from orders
-    where contract <> ${cid} and status in ('Pending','Open','Paid')`;
-  for (const row of legacy) await scanContract(row.contract);
+  await scanContract(cid).catch((e) => console.error("Scan", cid, String(e)));
+  const legacy =
+    await sql`select distinct coalesce(contract,${process.env.CONTRACT || cid}) as contract from orders
+    where coalesce(contract,${process.env.CONTRACT || cid}) <> ${cid} and status in ('Pending','Open','Paid')`;
+  for (const row of legacy)
+    await scanContract(row.contract).catch((e) =>
+      console.error("Scan", row.contract, String(e)),
+    );
 }
 async function scanContract(cid: string) {
   const [row] = await sql`select * from sync_cursor where contract=${cid}`;
@@ -33,8 +39,17 @@ async function scanContract(cid: string) {
     if (event.contractId?.contractId() !== cid) continue;
     const [kind, bytes] = event.topic.map((t) => decode(t));
     const id = Buffer.from(bytes).toString("hex");
-    const [amount, token] = decode(event.value);
-    if (amount !== total || token !== asset().contractId(net))
+    const [amount, token, release, refunded] = decode(event.value);
+    const status = ["Partial", "Delivered"].includes(kind) ? "Paid" : kind;
+    if (!["Open", "Paid", "Settled", "Refunded"].includes(status)) continue;
+    const [expected] =
+      await sql`select plan from orders where id=${id} and coalesce(contract,${process.env.CONTRACT || activeContract})=${cid}`;
+    if (!expected) continue;
+    if (
+      amount !==
+        BigInt(expected.plan ? JSON.parse(expected.plan).total : total) ||
+      token !== asset().contractId(net)
+    )
       throw Error("Invalid amount or asset");
     const hash = event.txHash;
     if ((await client.getTransaction(hash)).status !== "SUCCESS")
@@ -43,8 +58,10 @@ async function scanContract(cid: string) {
       const inserted =
         await q`insert into chain_events values('testnet',${hash},${event.id},${id},${kind}) on conflict do nothing`;
       if (!inserted.count) return;
-      const [order] =
-        await q`update orders set status=${kind} where id=${id} and coalesce(contract,${process.env.CONTRACT!})=${cid} returning woo`;
+      const [order] = await q`update orders set status=${status},failures=0,
+        release_at=${String(release ?? 0)},refunded=${String(refunded ?? (status === "Refunded" ? amount : 0))},
+        next_check=case when ${status}='Open' then to_timestamp(deadline) else to_timestamp(${Number(release ?? 0)}) end
+        where id=${id} and coalesce(contract,${process.env.CONTRACT || activeContract})=${cid} returning woo`;
       if (order?.woo && kind !== "Open")
         await q`insert into outbox(hash,id) values(${hash},${id}) on conflict do nothing`;
     });
@@ -52,17 +69,31 @@ async function scanContract(cid: string) {
   await sql`insert into sync_cursor values(${cid},${r.cursor}) on conflict(contract) do update set pos=excluded.pos`;
 }
 async function settle() {
-  for (const {
-    id, contract,
-  } of await sql`select id,contract from orders where status='Paid' or (status in ('Pending','Open') and created<now()-interval '30 seconds') order by (status='Paid') desc,created`) {
+  const due = await sql`select id,contract,status,failures from orders
+    where status in ('Paid','Pending','Open') and next_check<=now()
+    order by (status='Paid') desc,next_check limit 50`;
+  for (const { id, contract, status, failures } of due) {
+    const original = contract ?? (process.env.CONTRACT || cid);
     try {
-      const o = await read(id, contract ?? cid);
-      if (o.state === "Expired")
-        await sql`update orders set status='Expired' where id=${id}`;
-      if (o.state === "Paid" && Date.now() / 1000 >= Number(o.release))
-        console.log(id, await send(worker, [op("settle", id, undefined, contract ?? cid)]));
+      const o = await read(id, original);
+      const release = Number(o.release);
+      if (o.state === "Paid" && Date.now() / 1000 >= release)
+        await send(worker, [op("settle", id, undefined, original)]);
+      // Scanning records the authoritative transaction, queues the webhook
+      // and updates the status. Avoid overwriting newer events on a race.
+      const next =
+        o.state === "Open"
+          ? Number(o.until)
+          : o.state === "Paid" && release > Date.now() / 1000
+            ? release
+            : Date.now() / 1000 + 60;
+      await sql`update orders set next_check=to_timestamp(${next}),failures=0,
+        release_at=${release},status=case when ${o.state}='Expired' then 'Expired' else status end
+        where id=${id} and status=${status}`;
     } catch (e) {
       console.error(id, String(e));
+      await sql`update orders set failures=failures+1,next_check=now()+${retrySeconds(failures)} * interval '1 second'
+        where id=${id} and status=${status}`;
     }
   }
 }
@@ -81,7 +112,7 @@ async function notify() {
       await sql`delete from outbox where hash=${r.hash}`;
     } catch (e) {
       console.error(String(e));
-      await sql`update outbox set attempt=attempt+1,due=now()+least(300,power(2,attempt)) * interval '1 second' where hash=${r.hash}`;
+      await sql`update outbox set attempt=attempt+1,due=now()+least(300,power(2,least(9,attempt))) * interval '1 second' where hash=${r.hash}`;
     }
   }
 }

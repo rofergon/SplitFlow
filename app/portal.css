@@ -1,0 +1,251 @@
+.reports .tools,
+.filters,
+.metrics,
+.insights,
+.bars,
+.legend,
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.reports h1 {
+  font-size: 38px;
+}
+.reports .preview {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 14px 20px;
+  margin: 24px 0;
+  border-radius: 12px;
+  background: #efecff;
+  color: #533da2;
+  font-size: 14px;
+}
+.filters {
+  margin: 24px 0 18px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.filters input {
+  flex: 1;
+  min-width: 240px;
+  background: white;
+}
+.metrics,
+.insights {
+  align-items: stretch;
+}
+.metrics .panel {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 21px;
+}
+.metrics .pair {
+  font-size: 14px;
+  font-weight: 700;
+}
+.metrics svg {
+  color: var(--purple);
+}
+.metrics strong {
+  display: inline-block;
+  font-size: clamp(22px, 2vw, 31px);
+  color: var(--ink);
+  letter-spacing: -0.045em;
+  margin: 13px 2px 0 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.insights {
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+}
+.insights.alone {
+  grid-template-columns: 1fr;
+}
+.legend,
+.vendors span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.legend {
+  gap: 6px;
+}
+.legend:before,
+.legend em {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--purple);
+  border-radius: 3px;
+}
+.legend em {
+  margin-left: 8px;
+  background: #a699fc;
+}
+.bars {
+  height: 144px;
+  margin: 28px 0 26px;
+  gap: 2%;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 35px,
+    #efeff6 35px,
+    #efeff6 36px
+  );
+}
+.bar-col {
+  width: 6%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.bar-col div {
+  background: #a699fc;
+  border-radius: 5px 5px 0 0;
+}
+.bar-col div + div {
+  background: var(--purple);
+  border-radius: 0;
+}
+.bar-col small,
+.bar-col span {
+  position: absolute;
+  top: 106%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--muted);
+}
+.bar-col span {
+  visibility: hidden;
+  top: -18px;
+  background: var(--ink);
+  color: white;
+  padding: 4px 7px;
+  border-radius: 6px;
+  z-index: 1;
+}
+.bar-col:is(:hover, :focus) span {
+  visibility: visible;
+}
+.vendors {
+  max-height: 307px;
+  overflow: auto;
+}
+.vendors > div,
+.orders > div {
+  border-top: 1px solid var(--line);
+}
+.vendors > div {
+  padding-block: 14px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.vendors input {
+  width: 100%;
+}
+.vendors .pair + .pair {
+  margin-top: 8px;
+}
+.vendors h2,
+.orders h2 {
+  margin-bottom: 18px;
+}
+.order-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 18px;
+  text-align: left;
+  align-items: center;
+  padding: 17px 4px;
+  gap: 12px;
+  width: 100%;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.order-row:hover {
+  background: var(--bg);
+}
+.order-row > span {
+  color: var(--muted);
+}
+.pill {
+  width: fit-content;
+  padding: 6px 10px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.pill.Settled {
+  background: #e5faf4;
+  color: #04836b;
+}
+.pill.Paid {
+  background: #fff2dc;
+  color: #9c5a00;
+}
+.pill.Refunded {
+  background: #efedff;
+  color: #614bd9;
+}
+.order-row strong {
+  text-align: right;
+}
+.detail {
+  background: var(--bg);
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 820px) {
+  .insights {
+    grid-template-columns: 1fr;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .reports h1 {
+    font-size: 32px;
+  }
+  .reports .metrics .panel {
+    padding: 15px;
+  }
+  .order-row {
+    grid-template-columns: 1fr 1.2fr 1fr 14px;
+    font-size: 12px;
+  }
+  .order-row > span:nth-child(2) {
+    display: none;
+  }
+  .filters select {
+    flex: 1;
+  }
+  .filters input {
+    flex-basis: 100%;
+  }
+  .metrics .pair svg {
+    display: none;
+  }
+  .bar-col:nth-child(2n) small {
+    display: none;
+  }
+  .reports .panel.orders {
+    padding-inline: 11px;
+  }
+  .reports .pill {
+    padding: 5px;
+  }
+}

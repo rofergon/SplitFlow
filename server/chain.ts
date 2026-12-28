@@ -11,6 +11,11 @@ import {
   scValToNative as native,
   xdr,
 } from "@stellar/stellar-sdk";
+import type { Plan } from "./allocate";
+export const activeContract =
+  process.env.TIMED_CONTRACT ||
+  process.env.SPLIT_CONTRACT ||
+  process.env.CONTRACT!;
 export const net = Networks.TESTNET,
   client = new rpc.Server("https://soroban-testnet.stellar.org");
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -58,14 +63,52 @@ export const keys = () => roles.map((k) => Keypair.fromSecret(process.env[k]!));
 export const address = (p: string) => new Address(p).toScVal();
 export const asset = () => new Asset("USDC", keys()[3].publicKey());
 export const total = 200000000n;
-export function op(method: string, id: string, arg?: string | number, cid = process.env.CONTRACT!) {
+export function op(
+  method: string,
+  id: string,
+  arg?: string | number,
+  cid = activeContract,
+  plan?: Plan,
+  hold = 90,
+  delivery = false,
+) {
   const args = [val(Buffer.from(id, "hex"))];
+  const timed = cid === process.env.TIMED_CONTRACT;
+  if (method === "refund_to") args.push(val(BigInt(arg!), { type: "i128" }));
+  if (
+    method === "create_order" &&
+    (timed || cid === process.env.SPLIT_CONTRACT)
+  ) {
+    const [shop, artist, work] = keys();
+    const payouts = plan?.payouts ?? [
+      { account: work.publicKey(), amount: "60000000" },
+      { account: artist.publicKey(), amount: "20000000" },
+      { account: shop.publicKey(), amount: "120000000" },
+    ];
+    return new Contract(cid).call(
+      timed ? "create_timed" : "create_split",
+      ...args,
+      val(BigInt(plan?.total ?? total), { type: "i128" }),
+      val(BigInt(arg!), { type: "u64" }),
+      xdr.ScVal.scvVec(
+        payouts.map((p) =>
+          xdr.ScVal.scvVec([
+            address(p.account),
+            val(BigInt(p.amount), { type: "i128" }),
+          ]),
+        ),
+      ),
+      ...(timed ? [val(BigInt(hold), { type: "u64" }), val(delivery)] : []),
+    );
+  }
+  if (plan)
+    throw Error("Variable orders require TIMED_CONTRACT or SPLIT_CONTRACT");
   if (method === "create_order")
     args.push(val(total, { type: "i128" }), val(BigInt(arg!), { type: "u64" }));
   if (method === "pay") args.push(address(String(arg)));
   return new Contract(cid).call(method, ...args);
 }
-export async function read(id: string, cid = process.env.CONTRACT!) {
+export async function read(id: string, cid = activeContract) {
   const r = await client.simulateTransaction(
     await build(keys()[4], [op("get_order", id, undefined, cid)]),
   );

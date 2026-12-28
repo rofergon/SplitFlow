@@ -3,6 +3,9 @@
 *.log
 *.pdf
 *.png
+!public/horizon.png
+video
+*.zip
 .next
 node_modules
 contract

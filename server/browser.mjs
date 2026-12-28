@@ -6,7 +6,8 @@ try {
   p.on("console", (m) => {
     if (m.type() === "error") console.log(m.text().slice(0, 250));
   });
-  await p.goto("http://localhost:3000", { timeout: 90000 });
+  await p.goto("http://localhost:3000/checkout", { timeout: 90000 });
+  await p.getByRole("button",{name:"Try the demo"}).click();
   await p.waitForTimeout(1500);
   await p.screenshot({ path: "preview.png" });
   await p.locator(".cta").click();
