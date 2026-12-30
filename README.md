@@ -4,15 +4,25 @@
 
 A store sells a shirt for 20 USDC. The printer charges 6 USDC per shirt and the illustrator earns a 10% royalty. The store needs to pay both partners while keeping enough funds available for a full refund. SplitFlow records those terms at checkout, gives the store time to refund the buyer, then pays everyone in one Stellar transaction.
 
-[**Try WooCommerce**](https://shop.splitflow.saritudev.com) · [**Try a refund**](https://splitflow.saritudev.com/checkout) · [View the payout](https://stellar.expert/explorer/testnet/tx/33518128f5d63d265bbbb8a966a42b88575fc498ff96618b319ee65dea9b8c20)
+[**Watch the demo on YouTube**](https://www.youtube.com/watch?v=sMcAzP5G9to) · [**Try WooCommerce**](https://shop.splitflow.saritudev.com) · [**Try a refund**](https://splitflow.saritudev.com/checkout) · [View the v2 payout](https://stellar.expert/explorer/testnet/tx/33518128f5d63d265bbbb8a966a42b88575fc498ff96618b319ee65dea9b8c20)
 
 After the 90-second refund window, the contract pays 6 test USDC to the printer, 2 to the illustrator and 12 to the store.
+
+## Verify the live demo on Stellar Testnet
+
+**Soroban contract ID (v3)**
+
+`CDSLJYXXWLDWVX6IGUB3SSKNKZZBNIDK4IE44ABBLOSG6HR2OI5PQ2SO`
+
+Compare the ID in the [live API configuration](https://splitflow.saritudev.com/api/config) with the [contract on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDSLJYXXWLDWVX6IGUB3SSKNKZZBNIDK4IE44ABBLOSG6HR2OI5PQ2SO). You can also inspect the [deployment transaction](https://stellar.expert/explorer/testnet/tx/5999de9b565c2b80b2073f3b15e62ca446b8643a119ed4d68d1a3339c0ea2ad8).
+
+In one run of the hosted simulator, two 20 USDC shirts with a 10% discount came to 36 test USDC. Follow the [payment](https://stellar.expert/explorer/testnet/tx/c69d6f474b05a6d0d9f59a1e160e9e3543eca086bac2cb7dab0fd7db94e1d378) and [full refund](https://stellar.expert/explorer/testnet/tx/2e24988d20b8b563f7a3d77dcb1bb291ac94a7d8c3a60657811af4e2a3d7f3e6) on the same contract.
 
 ## Explore v3 on Stellar Testnet
 
 Use the [simulator](https://splitflow.saritudev.com/demo) to change the price, quantity, discount and commission. Open **WooCommerce → SplitFlow** to review net sales, export a CSV and issue partner links. Direct visits to [the dashboard](https://splitflow.saritudev.com/dashboard) or [partner portal](https://splitflow.saritudev.com/partners) show sample data until authenticated.
 
-With v3, a 5 USDC refund on the example sale reduces the payout from 20 to 15. The workshop gets 4.50, the illustrator gets 1.50 and the store gets 9. See the [Testnet payment](https://stellar.expert/explorer/testnet/tx/cff7cd00428173d1d2b47d6c1fdee5ddf62006c9f5a386487b6dd63f0b79ca10), [partial refund](https://stellar.expert/explorer/testnet/tx/6b3190795c44cfebf078b4cd34fc3ecbd0db4535ec9bb49dda72b4335ae15ac3) and [settlement](https://stellar.expert/explorer/testnet/tx/95f3c9051f7158c761494b67abf663f4d20e95df8d1758b57d2dbec5e20fd973).
+With v3, a 5 USDC refund on the example sale reduces the payout from 20 to 15. The workshop gets 4.50, the illustrator gets 1.50 and the store gets 9. A separate [v3 contract deployed from a local setup](https://stellar.expert/explorer/testnet/contract/CBXE3W2JPN76HABGQ7EW6PSCCPHBBGHU4ST7EBOS52KAAC7YMJEJCLTS) recorded this [Testnet payment](https://stellar.expert/explorer/testnet/tx/cff7cd00428173d1d2b47d6c1fdee5ddf62006c9f5a386487b6dd63f0b79ca10), [partial refund](https://stellar.expert/explorer/testnet/tx/6b3190795c44cfebf078b4cd34fc3ecbd0db4535ec9bb49dda72b4335ae15ac3) and [settlement](https://stellar.expert/explorer/testnet/tx/95f3c9051f7158c761494b67abf663f4d20e95df8d1758b57d2dbec5e20fd973).
 
 [Live documentation](https://splitflow.saritudev.com/docs) · [v3 setup and operations](docs/SPLITFLOW-V3.md) · [Node.js SDK](sdk/index.ts) · [Local integration tests](OPERATIONS.md#testing-and-reconciliation)
 
@@ -25,7 +35,7 @@ Use fictional details on **Stellar Testnet**. A temporary account lets you try t
 | [Pay the suppliers](https://shop.splitflow.saritudev.com) | Add the Horizon T-shirt to the cart, check out with SplitFlow and pay 20 test USDC. Wait 90 seconds plus ledger confirmation. | The receipt shows a single settlement with three transfers. The worker runs even if you close the tab. |
 | [Refund the buyer](https://splitflow.saritudev.com/checkout) | Pay in the standalone checkout and select **Request a refund** before the countdown ends. | The original payer gets all 20 back. The contract blocks any later payout for that order. |
 
-WooCommerce test order **16** corresponds to SplitFlow **#29B93CD8**. Follow [order creation](https://stellar.expert/explorer/testnet/tx/546de91065bd229c3cbc788205838a7f0332e7407d488c1e3234468b2b6211cb), [payment](https://stellar.expert/explorer/testnet/tx/b0343c566094452a96cbaca6a9f01211da16a51270b12b52c37acb772985598d) and [settlement](https://stellar.expert/explorer/testnet/tx/33518128f5d63d265bbbb8a966a42b88575fc498ff96618b319ee65dea9b8c20) in Stellar Expert. Ledger 6375133 records credits of 6, 2 and 12 test USDC.
+On the [earlier v2 contract](https://stellar.expert/explorer/testnet/contract/CB4JW2UNTLKCF6PYKKH3FKYCLAH7EOOLV7EFIBCUZ3MAJ4PSNFCFJW6B), WooCommerce test order **16** corresponds to SplitFlow **#29B93CD8**. Follow [order creation](https://stellar.expert/explorer/testnet/tx/546de91065bd229c3cbc788205838a7f0332e7407d488c1e3234468b2b6211cb), [payment](https://stellar.expert/explorer/testnet/tx/b0343c566094452a96cbaca6a9f01211da16a51270b12b52c37acb772985598d) and [settlement](https://stellar.expert/explorer/testnet/tx/33518128f5d63d265bbbb8a966a42b88575fc498ff96618b319ee65dea9b8c20) in Stellar Expert. Ledger 6375133 records credits of 6, 2 and 12 test USDC.
 
 ## Why use a smart contract?
 
@@ -60,9 +70,11 @@ In WordPress, open **Products → Edit product → SplitFlow · Product payouts*
 
 The dedicated USD sandbox changes billing fields and currency labels. Use the separate Tinta Raíz plugin on the commercial storefront for invited simulations only. This project is for Testnet and has not been audited for real funds.
 
-## Run locally
+## How to run
 
-Install Git, Node.js 24, Rust stable and Docker with Compose v2. Start Docker and keep an internet connection for Stellar Testnet.
+Open the [hosted checkout](https://splitflow.saritudev.com/checkout) to try SplitFlow without installing anything. For a local demo, follow the steps below.
+
+Install Git, Node.js 24, Rust stable via rustup and Docker with Compose v2. Start Docker and keep an internet connection for Stellar Testnet.
 
 ```sh
 git clone https://github.com/rofergon/SplitFlow.git
@@ -70,6 +82,8 @@ cd SplitFlow
 npm ci
 npm run local
 ```
+
+No environment variables or wallet keys are required up front. On first run, `npm run local` creates a private `.env`, funds test accounts through Friendbot and deploys your own contract to Stellar Testnet. Leave [`.env.example`](.env.example) as a reference. Keep `.env` private and reuse it on subsequent runs.
 
 When Next.js reports **Ready**, open the [local store](http://localhost:8097) or [checkout](http://localhost:3000/checkout). Run `npm run test:woo` in a second terminal to check the payment and WooCommerce notification flow.
 
